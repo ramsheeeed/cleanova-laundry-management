@@ -1,0 +1,182 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Order Summary | CLEANOVA</title>
+
+    <link rel="stylesheet" href="{% static 'laundry/style.css' %}?v=11">
+
+</head>
+
+<body>
+
+    <div class="order-summary-container"
+         style="background: yellow !important;
+                border: 5px solid red !important;
+                padding: 40px !important;">
+
+        <!-- PAGE TITLE -->
+
+        <h1>Order Summary</h1>
+
+        <hr>
+
+        <!-- ORDER INFORMATION -->
+
+        <h2>Order Information</h2>
+
+        <div class="service-card">
+
+            <h3>Order ID: {{ order.id }}</h3>
+
+            <p>
+                <strong>Customer:</strong>
+                {{ order.customer.username }}
+            </p>
+
+            <p>
+                <strong>Pickup Date:</strong>
+                {{ order.pickup_date }}
+            </p>
+
+            <p>
+                <strong>Pickup Time:</strong>
+                {{ order.pickup_time }}
+            </p>
+
+            <p>
+                <strong>Address:</strong>
+                {{ order.address }}
+            </p>
+
+            <h4>
+                Status: {{ order.get_status_display }}
+            </h4>
+
+            <!-- ORDER TRACKING -->
+
+            <h2>Order Tracking</h2>
+
+            <div class="tracking-timeline">
+
+                {% for step in status_steps %}
+
+                    <div class="tracking-step
+                        {% if step.completed %}
+                            completed
+                        {% elif step.current %}
+                            current
+                        {% else %}
+                            pending
+                        {% endif %}
+                    ">
+
+                        <span class="tracking-icon">
+
+                            {% if step.completed %}
+                                ✓
+                            {% elif step.current %}
+                                ●
+                            {% else %}
+                                ○
+                            {% endif %}
+
+                        </span>
+
+                        <p>{{ step.label }}</p>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+            <!-- ASSIGNED STAFF -->
+
+            <p>
+                <strong>Assigned Staff:</strong>
+
+                {% if order.assigned_staff %}
+
+                    {{ order.assigned_staff.name }}
+
+                {% else %}
+
+                    Not Assigned Yet
+
+                {% endif %}
+
+            </p>
+
+        </div>
+
+        <hr>
+
+        <!-- SELECTED SERVICES -->
+
+        <h2>Selected Services</h2>
+
+        {% for item in items %}
+
+            <div class="service-card">
+
+                <h3>{{ item.service.name }}</h3>
+
+                <p>
+                    <strong>Quantity:</strong>
+                    {{ item.quantity }}
+                </p>
+
+                <p>
+                    <strong>Price:</strong>
+                    ₹{{ item.service.price }}
+                </p>
+
+                <h4>
+                    Subtotal: ₹{{ item.subtotal }}
+                </h4>
+
+            </div>
+
+        {% empty %}
+
+            <p>No services selected.</p>
+
+        {% endfor %}
+
+        <!-- GRAND TOTAL -->
+
+        <div class="total-box">
+
+            <h2>Grand Total</h2>
+
+            <h1>₹{{ total_amount }}</h1>
+
+        </div>
+
+        <!-- NAVIGATION BUTTONS -->
+
+        <div class="order-summary-buttons">
+
+            <a href="{% url 'my_orders' %}">
+                My Orders
+            </a>
+
+            <a href="{% url 'home' %}">
+                Back to Home
+            </a>
+
+        </div>
+
+    </div>
+
+</body>
+
+</html>

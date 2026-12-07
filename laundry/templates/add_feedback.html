@@ -1,0 +1,66 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Customer Feedback</title>
+
+    <link rel="stylesheet" href="{% static 'laundry/style.css' %}">
+
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>Customer Feedback</h1>
+
+        <p>Share Your Experience With CLEANOVA</p>
+
+        <hr>
+
+        <div class="service-card">
+
+            <h2>Order #{{ order.id }}</h2>
+
+            <form method="POST">
+
+                {% csrf_token %}
+
+                <h3>Rate Our Service</h3>
+
+                {{ form.rating }}
+
+                <br><br>
+
+                <h3>Your Feedback</h3>
+
+                {{ form.comment }}
+
+                <br><br>
+
+                <button type="submit">
+                    Submit Feedback
+                </button>
+
+            </form>
+
+        </div>
+
+        <br>
+
+        <a href="{% url 'my_orders' %}">
+            Back to My Orders
+        </a>
+
+    </div>
+
+</body>
+
+</html>

@@ -1,0 +1,243 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Laundry Orders | CLEANOVA</title>
+
+    <link rel="stylesheet" href="{% static 'laundry/style.css' %}?v=4">
+
+</head>
+
+<body>
+
+    <div class="container my-orders-container">
+
+        <div class="orders-header">
+
+            <h1>My Laundry Orders</h1>
+
+            <p>View and Track Your Laundry Orders</p>
+
+        </div>
+
+        <hr>
+
+        {% for order in orders %}
+
+            <div class="order-card">
+
+                <!-- Order ID -->
+
+                <div class="order-card-header">
+
+                    <h3>Order #{{ order.id }}</h3>
+
+                    <span class="order-status
+                    {% if order.status == 'Delivered' %}status-delivered
+                    {% elif order.status == 'Cancelled' %}status-cancelled
+                    {% elif order.status == 'Ready' or order.status == 'Out' %}status-ready
+                    {% else %}status-pending{% endif %}">
+
+                        {{ order.get_status_display }}
+
+                    </span>
+
+                </div>
+
+                <hr>
+
+                <!-- Pickup Information -->
+
+                <div class="order-section">
+
+                    <h3>Pickup Information</h3>
+
+                    <p>
+                        <strong>Pickup Date:</strong>
+                        {{ order.pickup_date }}
+                    </p>
+
+                    <p>
+                        <strong>Pickup Time:</strong>
+                        {{ order.pickup_time }}
+                    </p>
+
+                    <p>
+                        <strong>Pickup Address:</strong>
+                        {{ order.address }}
+                    </p>
+
+                </div>
+
+                <hr>
+
+                <!-- Assigned Staff -->
+
+                <div class="order-section">
+
+                    <h3>Staff Information</h3>
+
+                    <p>
+                        <strong>Assigned Staff:</strong>
+
+                        {% if order.assigned_staff %}
+
+                            {{ order.assigned_staff.name }}
+
+                        {% else %}
+
+                            Not Assigned Yet
+
+                        {% endif %}
+
+                    </p>
+
+                </div>
+
+                <!-- Cancellation Reason -->
+
+                {% if order.status == 'Cancelled' %}
+
+                    <div class="cancellation-info">
+
+                        <strong>Cancellation Reason:</strong>
+
+                        {{ order.cancellation_reason }}
+
+                    </div>
+
+                {% endif %}
+
+                <hr>
+
+                <!-- Order Actions -->
+
+                <div class="order-actions">
+
+                    <a href="{% url 'order_summary' order.id %}"
+                       class="view-order-btn">
+
+                        View Order Details
+
+                    </a>
+
+                    <!-- Feedback -->
+
+                    {% if order.status == 'Delivered' %}
+
+                        {% if not order.feedback %}
+
+                            <a href="{% url 'add_feedback' order.id %}"
+                               class="feedback-btn">
+
+                                Give Feedback
+
+                            </a>
+
+                        {% else %}
+
+                            <span class="feedback-submitted">
+
+                                Feedback Submitted
+
+                            </span>
+
+                        {% endif %}
+
+                    {% endif %}
+
+                </div>
+
+                <!-- Cancel Order -->
+
+                {% if order.status == 'Placed' or order.status == 'Scheduled' %}
+
+                    <div class="cancel-section">
+
+                        <form method="POST"
+                              action="{% url 'cancel_order' order.id %}">
+
+                            {% csrf_token %}
+
+                            <label>
+                                Cancellation Reason
+                            </label>
+
+                            <select name="cancellation_reason" required>
+
+                                <option value="">Select a Reason</option>
+
+                                <option value="Wrong Order">
+                                    Wrong Order
+                                </option>
+
+                                <option value="Change of Plans">
+                                    Change of Plans
+                                </option>
+
+                                <option value="Pickup Date Not Suitable">
+                                    Pickup Date Not Suitable
+                                </option>
+
+                                <option value="Other Reason">
+                                    Other Reason
+                                </option>
+
+                            </select>
+
+                            <button type="submit"
+                                    class="cancel-order-btn"
+                                    onclick="return confirm('Are you sure you want to cancel this order?')">
+
+                                Cancel Order
+
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        {% empty %}
+
+            <div class="empty-orders">
+
+                <h2>No Orders Found</h2>
+
+                <p>You have not placed any orders yet.</p>
+
+                <a href="{% url 'create_order' %}" class="view-order-btn">
+
+                    Place New Order
+
+                </a>
+
+            </div>
+
+        {% endfor %}
+
+        <div class="orders-footer">
+
+            <a href="{% url 'home' %}">
+
+                Back to Home
+
+            </a>
+
+        </div>
+
+    </div>
+
+</body>
+
+</html>

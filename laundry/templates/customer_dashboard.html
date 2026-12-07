@@ -1,0 +1,172 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Customer Dashboard | CLEANOVA</title>
+
+    <link rel="stylesheet" href="{% static 'laundry/style.css' %}?v=2"> 
+
+</head>
+
+<body>
+
+    <div class="container customer-dashboard">
+
+        <!-- Dashboard Header -->
+
+        <div class="dashboard-header">
+
+            <h1>Customer Dashboard</h1>
+
+            <p>
+                Welcome, {{ request.user.username }}!
+            </p>
+
+            <p>
+                Manage your laundry orders from one place.
+            </p>
+
+        </div>
+
+        <hr>
+
+        <!-- Order Overview -->
+
+        <section class="dashboard-overview">
+
+            <h2>Order Overview</h2>
+
+            <div class="dashboard-cards">
+
+                <div class="service-card dashboard-card">
+
+                    <h3>Total Orders</h3>
+
+                    <h2>{{ total_orders }}</h2>
+
+                </div>
+
+                <div class="service-card dashboard-card">
+
+                    <h3>Pending Orders</h3>
+
+                    <h2>{{ pending_orders }}</h2>
+
+                </div>
+
+                <div class="service-card dashboard-card">
+
+                    <h3>Completed Orders</h3>
+
+                    <h2>{{ completed_orders }}</h2>
+
+                </div>
+
+                <div class="service-card dashboard-card">
+
+                    <h3>Cancelled Orders</h3>
+
+                    <h2>{{ cancelled_orders }}</h2>
+
+                </div>
+
+            </div>
+
+        </section>
+
+        <hr>
+
+        <!-- Recent Orders -->
+
+        <section class="recent-orders">
+
+            <h2>Recent Orders</h2>
+
+            {% for order in recent_orders %}
+
+                <div class="service-card">
+
+                    <h3>Order #{{ order.id }}</h3>
+
+                    <p>
+                        <strong>Pickup Date:</strong>
+                        {{ order.pickup_date }}
+                    </p>
+
+                    <p>
+                        <strong>Pickup Time:</strong>
+                        {{ order.pickup_time }}
+                    </p>
+
+                    <p>
+                        <strong>Status:</strong>
+                        {{ order.get_status_display }}
+                    </p>
+
+                    <a href="{% url 'order_summary' order.id %}">
+                        View Order Details
+                    </a>
+
+                </div>
+
+            {% empty %}
+
+                <div class="service-card">
+
+                    <h3>No Orders Found</h3>
+
+                    <p>You have not placed any orders yet.</p>
+
+                </div>
+
+            {% endfor %}
+
+        </section>
+
+        <hr>
+
+        <!-- Quick Links -->
+
+        <section class="quick-links">
+
+            <h2>Quick Actions</h2>
+
+            <div class="dashboard-actions">
+
+                <a href="{% url 'create_order' %}" class="main-btn">
+                    Book New Pickup
+                </a>
+
+                <a href="{% url 'my_orders' %}" class="main-btn">
+                    My Orders
+                </a>
+
+                <a href="{% url 'customer_profile' %}" class="main-btn">
+                    My Profile
+                </a>
+
+                <a href="{% url 'change_password' %}" class="main-btn">
+                    Change Password
+                </a>
+
+                <a href="{% url 'home' %}" class="main-btn">
+                    Back to Home
+                </a>
+
+            </div>
+
+        </section>
+
+    </div>
+
+</body>
+
+</html>

@@ -1,0 +1,166 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Select Laundry Services | CLEANOVA</title>
+
+    <link rel="stylesheet" href="{% static 'laundry/style.css' %}?v=12">
+
+</head>
+
+<body>
+
+    <div class="add-service-container">
+
+        <!-- PAGE HEADER -->
+
+        <div class="add-service-header">
+
+            <h1>Select Laundry Services</h1>
+
+            <p>Order ID: {{ order.id }}</p>
+
+        </div>
+
+        <hr>
+
+
+        <!-- ADD NEW SERVICE -->
+
+        <div class="add-service-card">
+
+            <h2>Add New Service</h2>
+
+            <form method="POST">
+
+                {% csrf_token %}
+
+                {{ form.as_p }}
+
+                <button type="submit" class="add-service-btn">
+                    Add Service
+                </button>
+
+            </form>
+
+        </div>
+
+
+        <!-- SELECTED SERVICES -->
+
+        <div class="selected-services-section">
+
+            <h2>Selected Services</h2>
+
+            {% for item in items %}
+
+                <div class="selected-service-card">
+
+                    <h3>{{ item.service.name }}</h3>
+
+                    <p>
+                        <strong>Quantity:</strong>
+                        {{ item.quantity }}
+                    </p>
+
+                    <p>
+                        <strong>Price per Item:</strong>
+                        ₹{{ item.service.price }}
+                    </p>
+
+                    <h4>
+                        Subtotal: ₹{{ item.subtotal }}
+                    </h4>
+
+                    <!-- REMOVE SERVICE -->
+
+                    <form method="POST"
+                          action="{% url 'delete_order_item' order.id item.id %}">
+
+                        {% csrf_token %}
+
+                        <button type="submit"
+                                class="remove-service-btn"
+                                onclick="return confirm('Are you sure you want to remove this service?')">
+
+                            Remove Service
+
+                        </button>
+
+                    </form>
+
+                </div>
+
+            {% empty %}
+
+                <div class="empty-services">
+
+                    <p>No services selected yet.</p>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+
+        <!-- GRAND TOTAL -->
+
+        <div class="total-box">
+
+            <h2>Grand Total</h2>
+
+            <h1>₹{{ total_amount }}</h1>
+
+        </div>
+
+
+        <!-- CONFIRM ORDER -->
+
+        {% if items %}
+
+            <form method="POST"
+                  action="{% url 'confirm_order' order.id %}"
+                  class="confirm-order-form">
+
+                {% csrf_token %}
+
+                <button type="submit" class="confirm-order-btn">
+                    Confirm Order
+                </button>
+
+            </form>
+
+        {% endif %}
+
+
+        <!-- NAVIGATION BUTTONS -->
+
+        <div class="add-service-navigation">
+
+            <a href="{% url 'order_summary' order.id %}">
+                View Order Summary
+            </a>
+
+            <a href="{% url 'my_orders' %}">
+                My Orders
+            </a>
+
+            <a href="{% url 'home' %}">
+                Back to Home
+            </a>
+
+        </div>
+
+    </div>
+
+</body>
+
+</html>

@@ -1,0 +1,136 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Staff Dashboard | CLEANOVA</title>
+
+    <link rel="stylesheet" href="{% static 'laundry/style.css' %}?v=13">
+
+</head>
+
+<body>
+
+    <div class="staff-dashboard-container">
+
+        <!-- Dashboard Heading -->
+
+        <h1>Staff Dashboard</h1>
+
+        <h2 class="staff-welcome">
+            Welcome, {{ staff.name }}
+        </h2>
+
+        <hr>
+
+        <!-- Assigned Orders -->
+
+        <h2 class="assigned-orders-heading">
+            My Assigned Orders
+        </h2>
+
+        {% for order in orders %}
+
+            <div class="staff-order-card">
+
+                <h3>Order ID: #{{ order.id }}</h3>
+
+                <div class="staff-order-details">
+
+                    <p>
+                        <strong>Customer:</strong>
+                        {{ order.customer.username }}
+                    </p>
+
+                    <p>
+                        <strong>Pickup Date:</strong>
+                        {{ order.pickup_date }}
+                    </p>
+
+                    <p>
+                        <strong>Pickup Time:</strong>
+                        {{ order.pickup_time }}
+                    </p>
+
+                    <p>
+                        <strong>Address:</strong>
+                        {{ order.address }}
+                    </p>
+
+                    <p>
+                        <strong>Current Status:</strong>
+                        <span class="staff-status">
+                            {{ order.get_status_display }}
+                        </span>
+                    </p>
+
+                </div>
+
+                <!-- Update Order Status -->
+
+                <form method="POST"
+                      action="{% url 'update_order_status' order.id %}"
+                      class="staff-status-form">
+
+                    {% csrf_token %}
+
+                    <label>Update Order Status:</label>
+
+                    <select name="status">
+
+                        {% for value, label in status_choices %}
+
+                            <option value="{{ value }}"
+                                {% if order.status == value %}selected{% endif %}>
+
+                                {{ label }}
+
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                    <button type="submit">
+                        Update Status
+                    </button>
+
+                </form>
+
+            </div>
+
+        {% empty %}
+
+            <div class="no-orders">
+
+                <h3>No Orders Assigned Yet.</h3>
+
+                <p>
+                    Currently, there are no orders assigned to you.
+                </p>
+
+            </div>
+
+        {% endfor %}
+
+        <!-- Back to Home -->
+
+        <div class="staff-dashboard-navigation">
+
+            <a href="{% url 'home' %}">
+                Back to Home
+            </a>
+
+        </div>
+
+    </div>
+
+</body>
+
+</html>
